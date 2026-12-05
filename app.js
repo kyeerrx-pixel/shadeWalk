@@ -694,5 +694,29 @@ var defFrom = places.length - 1;
 el.qFrom.value = places[defFrom].name; el.qTo.value = places[defTo].name;
 state.from = places[defFrom].node; state.to = places[defTo].node;
 resize(); legend(); updateRoute();
+
+/* ---------- QR 현장 접속: 주소 끝 #qr-q1 ~ #qr-q7 이면 그 지점을 현재 위치로 ---------- */
+var QR = [
+  {id: 'Q1', name: '왕산로 211 앞 (청량리역 방면 횡단보도)', x: 673.1, y: 182.1},
+  {id: 'Q2', name: '왕산로 217~223 (버스정류장·횡단 대기)', x: 693.7, y: 286.1},
+  {id: 'Q3', name: '약령시로 147 일대 주거지 골목 입구', x: 785.2, y: 591.6},
+  {id: 'Q4', name: '약령시로 133 (홍릉로 28 교차부)', x: 550.2, y: 422.2},
+  {id: 'Q5', name: '제기로 131~139 (복지관·경로당 앞)', x: 895.5, y: 887.6},
+  {id: 'Q6', name: '회기로 홍릉근린공원 앞 횡단보도', x: 508.2, y: 1202.2},
+  {id: 'Q7', name: '제기로17길 39 (서쪽 주거지)', x: 216.7, y: 1027.9}
+];
+function applyQrHash(){
+  var m = (location.hash || '').toLowerCase().match(/^#qr-q([1-7])$/);
+  if (!m) return;
+  var q = QR[+m[1] - 1];
+  switchTab('near');
+  state.here = nearestNode(q.x, q.y);
+  el.qHere.value = '📍 ' + q.id + ' ' + q.name;
+  view.cx = N[state.here][0]; view.cy = N[state.here][1];
+  view.sc = clampSc(Math.max(view.sc, 1.2));
+  updateNear();
+}
+applyQrHash();
+window.addEventListener('hashchange', applyQrHash);
 window.__swg = {state: state, S: S, fix: fix, userShade: userShade, refreshFix: refreshFix, route: route, stats: stats, places: places, switchTab: switchTab, mapClick: mapClick, sx: sx, sy: sy, N: N};
 })();
